@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบรับออเดอร์ปักผ้า - V.Safe</title>
+
+  <style>
+    :root {
+      --primary: #007bff;
+      --secondary: #6c757d;
+      --success: #28a745;
+      --danger: #dc3545;
+      --bg: #f8f9fa;
+    }
+
+    body {
+      font-family: 'Tahoma', sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      margin: 0 auto 20px auto;
+      max-width: 500px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 10px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 12px;
+      margin: 5px 0 15px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    .item {
+      text-align: left;
+      background: #fafafa;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-left: 5px solid #ddd;
+    }
+
+    .title {
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row input {
+      flex: 1;
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    .extras {
+      text-align: left;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #eee;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 16px;
+    }
+
+    .next {
+      background: var(--primary);
+    }
+
+    .back {
+      background: var(--secondary);
+    }
+
+    /* ประวัติออเดอร์ */
+    #history-section {
+      border-top: 2px solid #eee;
+      margin-top: 20px;
+      padding-top: 20px;
+      text-align: left;
+    }
+
+    .history-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .view-btn {
+      background: #f0f0f0;
+      color: #333;
+      padding: 8px 15px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 8px;
+      border: 1px solid #ccc;
+      display: inline-block;
+    }
+
+    .clear-btn {
+      background: var(--danger);
+      padding: 8px;
+      font-size: 12px;
+      margin-top: 10px;
+      width: auto;
+      flex: none;
+    }
+
+    /* Modal ป๊อปอัพ (ปรับปรุงใหม่ให้ปิดง่าย) */
+    #modalOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      width: 85%;
+      max-width: 400px;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-header {
+      font-weight: bold;
+      font-size: 20px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+      text-align: center;
+    }
+
+    .modal-item {
+      margin-bottom: 10px;
+      font-size: 16px;
+      border-bottom: 1px solid #f9f9f9;
+      padding-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    @media print {
+      @page {
+        margin: 0;
+      }
+
+      #main-ui,
+      #modalOverlay {
+        display: none !important;
+      }
+
+      #printArea {
+        display: block !important;
+        width: 100%;
+      }
+
+      .ticket {
+        width: 100%;
+        height: 48vh;
+        padding: 20px 35px;
+        box-sizing: border-box;
+        border-bottom: 2px dashed #000;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .ticket-header h2 {
+        font-size: 28px;
+        text-decoration: underline;
+        text-align: center;
+      }
+
+      .content-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 19px;
+      }
+
+      .items-table {
+        width: 100%;
+        margin-top: 8px;
+        border-top: 2px solid #333;
+        border-bottom: 2px solid #333;
+        font-size: 18px;
+      }
+
+      .footer-sign {
+        margin-top: 25px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="main-ui">
+    <!-- หน้า 1 -->
+    <div class="container" id="page1">
+      <h2>📝 ข้อมูลลูกค้า</h2>
+      <input id="fname" type="text" placeholder="ชื่อ">
+      <input id="lname" type="text" placeholder="นามสกุล">
+      <input id="school" type="text" placeholder="โรงเรียน">
+      <input id="class" type="text" placeholder="ชั้น">
+      <input id="phone" type="tel" placeholder="เบอร์โทรศัพท์">
+      <label>📅 วันที่รับงาน:</label>
+      <input id="receive_date" type="date">
+      <label>⏰ วันที่นัดรับ:</label>
+      <input id="appoint_date" type="date">
+      <div class="btn-group"><button class="next" onclick="nextPage(2)">ถัดไป</button></div>
+
+      <div id="history-section">
+        <h3>📜 ประวัติออเดอร์</h3>
+        <div id="history-list">ไม่มีประวัติออเดอร์</div>
+        <button class="clear-btn" onclick="clearHistory()">ล้างประวัติทั้งหมด</button>
+      </div>
+    </div>
+
+    <!-- หน้า 2 -->
+    <div class="container hidden" id="page2">
+      <h2>👕 รายการสินค้า</h2>
+      <div class="item">
+        <label class="title"><input type="checkbox" id="stu"> เสื้อนักเรียน</label>
+        <div class="row"><input id="stu_qty" type="number" placeholder="จำนวน"><input id="stu_size"
+            placeholder="ไซส์"><input id="stu_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+      <div class="item">
+        <label class="title"><input type="checkbox" id="pe"> เสื้อพละ</label>
+        <div class="row"><input id="pe_qty" type="number" placeholder="จำนวน"><input id="pe_size"
+            placeholder="ไซส์"><input id="pe_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+      <div class="item">
+        <label class="title"><input type="checkbox" id="scout"> เสื้อลูกเสือ</label>
+        <div class="row"><input id="scout_qty" type="number" placeholder="จำนวน"><input id="scout_size"
+            placeholder="ไซส์"><input id="scout_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+      <div class="item">
+        <label class="title"><input type="checkbox" id="other"> อื่นๆ</label>
+        <div class="row"><input id="other_qty" type="number" placeholder="จำนวน"><input id="other_size"
+            placeholder="ไซส์"><input id="other_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+      <div class="item"><label class="title"><input type="checkbox" id="bag"> ปักกระเป๋า</label><input id="bag_qty"
+          type="number" placeholder="จำนวน"></div>
+      <div class="item"><label class="title"><input type="checkbox" id="bed"> ปักที่นอน</label><input id="bed_qty"
+          type="number" placeholder="จำนวน"></div>
+      <h3>🎒 สิ่งที่มาพร้อมเสื้อ</h3>
+      <div class="extras">
+        <label><input type="checkbox" class="extra-check" value="โลโก้"> โลโก้</label>
+        <label><input type="checkbox" class="extra-check" value="ป้ายลูกเสือ"> ป้ายลูกเสือ</label>
+        <label><input type="checkbox" class="extra-check" value="ป้าย รร."> ป้าย รร.</label>
+        <label><input type="checkbox" class="extra-check" value="ป้ายพร้อม"> ป้ายพร้อม</label>
+      </div>
+      <div class="btn-group"><button class="back" onclick="nextPage(1)">ย้อนกลับ</button><button class="next"
+          onclick="nextPage(3)">ถัดไป</button></div>
+    </div>
+
+    <!-- หน้า 3 -->
+    <div class="container hidden" id="page3">
+      <h2>🧵 ประเภทการปัก</h2>
+      <div class="item"><label class="title"><input type="checkbox" class="emb-check" value="ปักชื่อ"> ปักชื่อ</label>
+      </div>
+      <div class="item"><label class="title"><input type="checkbox" class="emb-check" value="ปักจุด"> ปักจุด</label>
+      </div>
+      <div class="item"><label class="title"><input type="checkbox" class="emb-check" value="ปักป้าย รร."> ปักป้าย
+          รร.</label></div>
+      <div class="item"><label class="title"><input type="checkbox" class="emb-check" value="ปักตรา"> ปักตรา</label>
+      </div>
+      <div class="btn-group"><button class="back" onclick="nextPage(2)">ย้อนกลับ</button><button class="next"
+          style="background: var(--success);" onclick="printAndSave()">🖨️ พิมพ์และบันทึก</button></div>
+    </div>
+  </div>
+
+  <!-- Modal หน้าต่างป๊อปอัพ -->
+  <div id="modalOverlay" class="hidden">
+    <div class="modal-content">
+      <div class="modal-header">รายละเอียดออเดอร์</div>
+      <div id="modal-body"></div>
+      <button onclick="closeModal()"
+        style="background:var(--secondary); margin-top:20px; width:100%; padding:12px; color:white; border-radius:8px; font-weight:bold; cursor:pointer;">ปิดหน้าต่างนี้</button>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+
+  <script>
+    // ตั้งค่าเริ่มต้น
+    window.onload = () => {
+      document.getElementById('receive_date').value = new Date().toISOString().split('T')[0];
+      displayHistory();
+    };
+
+    function nextPage(p) {
+      document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+      document.getElementById("page" + p).classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "-";
+      return new Date(dateStr).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+    }
+
+    function saveOrder() {
+      const items = [];
+      const config = [{ id: 'stu', n: 'เสื้อนักเรียน' }, { id: 'pe', n: 'เสื้อพละ' }, { id: 'scout', n: 'เสื้อลูกเสือ' }, { id: 'other', n: 'อื่นๆ' }];
+      config.forEach(i => {
+        if (document.getElementById(i.id).checked) {
+          items.push(`${i.n}: ${document.getElementById(i.id + '_qty').value || 0} ตัว (ไซส์ ${document.getElementById(i.id + '_size').value || '-'})`);
+        }
+      });
+      if (document.getElementById('bag').checked) items.push(`ปักกระเป๋า: ${document.getElementById('bag_qty').value || 0} ใบ`);
+      if (document.getElementById('bed').checked) items.push(`ปักที่นอน: ${document.getElementById('bed_qty').value || 0} ชุด`);
+
+      const orderData = {
+        id: Date.now(),
+        name: (document.getElementById('fname').value + " " + document.getElementById('lname').value).trim() || "ไม่ระบุชื่อ",
+        school: document.getElementById('school').value || "-",
+        class: document.getElementById('class').value || "-",
+        phone: document.getElementById('phone').value || "-",
+        appoint: formatDate(document.getElementById('appoint_date').value),
+        timestamp: new Date().toLocaleString('th-TH'),
+        details: items,
+        extras: Array.from(document.querySelectorAll('.extra-check:checked')).map(el => el.value),
+        emb: Array.from(document.querySelectorAll('.emb-check:checked')).map(el => el.value)
+      };
+
+      let history = JSON.parse(localStorage.getItem('embroidery_orders_v2')) || [];
+      history.unshift(orderData);
+      localStorage.setItem('embroidery_orders_v2', JSON.stringify(history));
+      displayHistory();
+    }
+
+    function displayHistory() {
+      const historyList = document.getElementById('history-list');
+      const history = JSON.parse(localStorage.getItem('embroidery_orders_v2')) || [];
+      if (history.length === 0) { historyList.innerHTML = "ไม่มีประวัติออเดอร์"; return; }
+
+      historyList.innerHTML = history.map((order, index) => `
+    <div class="history-card">
+      <strong>${order.name}</strong><br>
+      <small>นัดรับ: ${order.appoint}</small><br>
+      <button class="view-btn" onclick="showDetail(${index})">🔍 ดูรายละเอียด</button>
+    </div>
+  `).join('');
+    }
+
+    function showDetail(index) {
+      try {
+        const history = JSON.parse(localStorage.getItem('embroidery_orders_v2'));
+        if (!history || !history[index]) return;
+        const order = history[index];
+
+        // ตรวจสอบความปลอดภัยของข้อมูลรายละเอียด
+        const detailItems = (order.details && Array.isArray(order.details))
+          ? order.details.map(i => "• " + i).join('<br>')
+          : "ไม่มีข้อมูลรายการสินค้า";
+
+        let html = `
+      <div class="modal-item"><strong>ชื่อ:</strong> ${order.name || '-'}</div>
+      <div class="modal-item"><strong>โรงเรียน:</strong> ${order.school || '-'} (${order.class || '-'})</div>
+      <div class="modal-item"><strong>เบอร์โทร:</strong> ${order.phone || '-'}</div>
+      <div class="modal-item"><strong>รายการที่สั่ง:</strong><br>${detailItems}</div>
+      <div class="modal-item"><strong>สิ่งที่มาด้วย:</strong> ${(order.extras && order.extras.length > 0) ? order.extras.join(', ') : '-'}</div>
+      <div class="modal-item"><strong>ประเภทปัก:</strong> ${(order.emb && order.emb.length > 0) ? order.emb.join(', ') : '-'}</div>
+      <div style="font-size:12px; color:#888; margin-top:10px; text-align:center;">บันทึกเมื่อ: ${order.timestamp}</div>
+    `;
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modalOverlay').classList.remove('hidden');
+      } catch (e) {
+        alert("ข้อมูลออเดอร์นี้ไม่สมบูรณ์ กรุณาล้างประวัติแล้วเริ่มใหม่");
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    // กดข้างนอกเพื่อปิด
+    window.onclick = (event) => {
+      const modal = document.getElementById('modalOverlay');
+      if (event.target == modal) closeModal();
+    };
+
+    function clearHistory() {
+      if (confirm("ลบประวัติทั้งหมดถาวร?")) {
+        localStorage.removeItem('embroidery_orders_v2');
+        displayHistory();
+      }
+    }
+
+    function generateTicketHTML(label) {
+      const cName = (document.getElementById('fname').value + " " + document.getElementById('lname').value).trim() || "ไม่ระบุชื่อ";
+      const rD = formatDate(document.getElementById('receive_date').value);
+      const aD = formatDate(document.getElementById('appoint_date').value);
+      const ph = document.getElementById('phone').value || "-";
+      const sch = document.getElementById('school').value || "-";
+      const grd = document.getElementById('class').value || "-";
+
+      let itemsHtml = "";
+      const config = [{ id: 'stu', n: 'เสื้อนักเรียน' }, { id: 'pe', n: 'เสื้อพละ' }, { id: 'scout', n: 'เสื้อลูกเสือ' }, { id: 'other', n: 'อื่นๆ' }];
+      config.forEach(i => {
+        if (document.getElementById(i.id).checked) {
+          itemsHtml += `<tr><td>• ${i.n}</td><td>${document.getElementById(i.id + '_qty').value || 0} ตัว</td><td>ไซส์ ${document.getElementById(i.id + '_size').value || '-'}</td><td>${document.getElementById(i.id + '_brand').value || '-'}</td></tr>`;
+        }
+      });
+      if (document.getElementById('bag').checked) itemsHtml += `<tr><td>• ปักกระเป๋า</td><td>${document.getElementById('bag_qty').value || 0} ใบ</td><td>-</td><td>-</td></tr>`;
+      if (document.getElementById('bed').checked) itemsHtml += `<tr><td>• ปักที่นอน</td><td>${document.getElementById('bed_qty').value || 0} ชุด</td><td>-</td><td>-</td></tr>`;
+
+      return `<div class="ticket">
+    <div class="copy-label">${label}</div>
+    <div class="ticket-header"><h2>ใบรับออเดอร์ปักผ้า</h2></div>
+    <table class="content-table">
+      <tr><td><strong>ชื่อ:</strong> ${cName}<br><strong>รร.:</strong> ${sch} (${grd})</td><td align="right"><strong>โทร:</strong> ${ph}<br>วันที่รับงาน: ${rD}</td></tr>
+      <tr><td colspan="2" style="padding-top:10px;"><strong style="color:red; font-size: 22px;">วันนัดรับ: ${aD}</strong></td></tr>
+    </table>
+    <table class="items-table">${itemsHtml}</table>
+    <div style="margin-top:10px; font-size:16px; line-height:1.5;">
+      <strong>สิ่งที่มาด้วย:</strong> ${Array.from(document.querySelectorAll('.extra-check:checked')).map(el => el.value).join(', ') || "-"}<br>
+      <strong>ประเภทปัก:</strong> ${Array.from(document.querySelectorAll('.emb-check:checked')).map(el => el.value).join(', ') || "-"}
+    </div>
+    <div class="footer-sign"><span>ลงชื่อผู้รับ: .....................</span><span>ลงชื่อลูกค้า: .....................</span></div>
+  </div>`;
+    }
+
+    function printAndSave() {
+      saveOrder();
+      document.getElementById('printArea').innerHTML = generateTicketHTML("สำหรับร้าน") + generateTicketHTML("สำหรับลูกค้า");
+      setTimeout(() => { window.print(); }, 500);
+    }
+  </script>
+</body>
+
+</html>
